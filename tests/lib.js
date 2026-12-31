@@ -8,7 +8,7 @@ exports.session=async(options,f,init)=>{
  const srv=http.createServer((q,r)=>{const n=q.url==='/'?'index.html':path.basename(q.url.split('?')[0]),p=path.join(RACINE,n);if(!MIME[path.extname(n)]||!fs.existsSync(p)){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':MIME[path.extname(n)]});fs.createReadStream(p).pipe(r)});
  await new Promise(ok=>srv.listen(0,'127.0.0.1',ok));let b;
  try{b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});const c=await b.newContext(options);if(init)await c.addInitScript(init);
-  const erreurs=[];await f(async(nom='page')=>{const p=await c.newPage();p.on('pageerror',e=>erreurs.push(nom+' '+e.stack.slice(0,500)));p.on('console',m=>m.type()==='error'&&!/favicon|404/.test(m.text())&&erreurs.push(nom+' '+m.text().slice(0,300)));await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForFunction(()=>window.jeu,null,{timeout:30000});return p});
+  const erreurs=[];await f(async(nom='page')=>{const p=await c.newPage();p.on('pageerror',e=>erreurs.push(nom+' '+e.stack.slice(0,500)));p.on('console',m=>m.type()==='error'&&!/favicon|404|wss:.*(emqx|hivemq|mosquitto)/.test(m.text())&&erreurs.push(nom+' '+m.text().slice(0,300)));await p.goto('http://127.0.0.1:'+srv.address().port+'/');await p.waitForFunction(()=>window.jeu,null,{timeout:30000});return p});
   exports.verifie('aucune erreur dans la page',!erreurs.length,erreurs.slice(0,3).join('\n'));
  }catch(e){exports.verifie('test mené à son terme',false,e.message.slice(0,500))}finally{if(b)await b.close();srv.close()}};
 exports.run=(options,f)=>exports.session(options,async ouvre=>{const p=await ouvre();await p.waitForTimeout(1500);await f(p)});
