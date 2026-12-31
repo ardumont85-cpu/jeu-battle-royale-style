@@ -6,6 +6,8 @@
     "captures": "node tests/captures.js"
   },
   "devDependencies": {
-    "playwright": "1.63.0"
+    "aedes": "2.2.1",
+    "playwright": "1.63.0",
+    "ws": "8.23.4"
   }
 }

@@ -98,13 +98,13 @@ button:disabled{opacity:.5;cursor:default}
  <button class="go" id="mk">Créer une partie</button>
  <form id="jform"><label for="jcode">Ou entre le code d'un copain</label><div class="row"><input id="jcode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="jn">Rejoindre</button></div></form></div>
  <div id="lroom" hidden><div class="row"><b id="code"></b><button id="cp">Copier</button></div><ul id="plist"></ul><div class="row" role="group" aria-label="Mode"><button id="mteam">En équipe</button><button id="mffa">Chacun pour soi</button></div><button class="go" id="lgo">Lancer la partie</button></div>
- <p id="lmsg" role="status"></p><button id="lback">Retour</button></div></div>
+ <p id="lmsg" role="status"></p><p id="voie"></p><button id="lback">Retour</button></div></div>
 <div id="map" hidden><canvas width="1000" height="1000"></canvas></div>
 <div id="pause" hidden><div class="card"><h2>Pause</h2><div class="row"><button class="go" id="resume">Reprendre</button><label for="sens">Sensibilité <input type="range" id="sens" min=".3" max="2.5" step=".1"></label><button id="mute">Couper le son</button><button id="leave">Quitter</button></div></div></div>
 <div id="end" hidden><div class="card"><h2 id="et"></h2><div id="es"></div><div id="stats"></div><div class="row"><button class="go" id="again">Rejouer</button><button id="home">Menu</button></div><div id="ew" hidden></div></div></div>
 <div id="load">L'île se prépare…</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="gfx.js"></script>
-<script src="salon.js"></script>
-<script src="game.js"></script>
+<script src="gfx.js?v=2"></script>
+<script src="salon.js?v=2"></script>
+<script src="game.js?v=2"></script>
 </body></html>
