@@ -1,0 +1,11 @@
+{
+  "name": "dernier-debout",
+  "private": true,
+  "scripts": {
+    "test": "node tests/run.js",
+    "captures": "node tests/captures.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

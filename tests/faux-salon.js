@@ -1,0 +1,6 @@
+// Imite le salon multijoueur de Claude entre deux onglets : latence 60-110 ms, 30 envois/s, 4 Kio max.
+module.exports=()=>{const me=Math.random().toString(36).slice(2),bc=new BroadcastChannel('r');let pres={},P=new Map(),cbs=[],dirty=false,mx=0;window.__mx=()=>mx;const snap=()=>[{peer:me,sameTab:true,isMe:true,presence:pres},...P.values()];const fire=(left=[])=>cbs.forEach(f=>f({peers:snap(),joined:[],left,updated:[]}));
+bc.onmessage=e=>setTimeout(()=>{const d=e.data;if(d.bye){const p=P.get(d.peer);P.delete(d.peer);if(p)fire([p]);return}if(!P.has(d.peer))dirty=true;P.set(d.peer,{peer:d.peer,sameTab:false,isMe:false,presence:JSON.parse(d.s)});fire()},60+Math.random()*50);
+setInterval(()=>{if(dirty&&!window.__off){dirty=false;bc.postMessage({peer:me,s:JSON.stringify(pres)})}},33);
+const room={presence:async p=>{const n={...pres};for(const k in p)p[k]===null?delete n[k]:n[k]=p[k];const l=new Blob([JSON.stringify(n)]).size;mx=Math.max(mx,l);if(l>4096){console.error('TROP GROS '+l);throw Error('big')}pres=n;dirty=true;setTimeout(fire,0)},peers:snap,onPeers:f=>{cbs.push(f);setTimeout(fire,10);return()=>{}},leave:async()=>{window.__off=1;bc.postMessage({peer:me,bye:1});cbs=[];P.clear()}};
+window.claude={use:async n=>n==='room'?{join:async()=>{return room}}:null}};

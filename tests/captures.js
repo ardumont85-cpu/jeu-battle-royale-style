@@ -1,0 +1,7 @@
+// Huit captures du rendu, dans tests/captures : menu, avion, village, port, forêt, mer, phare, dessus.
+const {run,verifie,O}=require('./lib');
+run({viewport:{width:960,height:600}},async p=>{await p.evaluate(()=>{jeu.X.lock=true});await p.waitForTimeout(2500);await p.screenshot({path:O+'f_menu.png'});
+const sh=async(n,x,z,yaw,pit,w,ads,near)=>{await p.evaluate(([x,z,yaw,pit,w,near])=>{const G=jeu.G,m=G.me;G.paused=true;m.st='sol';m.y=0;m.ch.visible=false;m.x=x;m.z=z;m.a=G.yaw=yaw;G.pitch=pit;m.hp=80;m.sh=50;m.slots=[{k:w,r:3,ammo:9},{k:'pompe',r:2,ammo:5}];m.vx=m.vz=0;document.getElementById('bot').style.visibility='';document.getElementById('msg').style.opacity=0;let i=0;for(const e of G.ents)if(e.bot){e.st='sol';e.y=0;e.ch.visible=false;if(near&&i<4){e.x=x+Math.sin(yaw+(i-1.5)*.22)*(6+i*2);e.z=z+Math.cos(yaw+(i-1.5)*.22)*(6+i*2);e.a=yaw+3;e.slots=[{k:['assaut','pompe','sniper','mitraillette'][i],r:i,ammo:3}]}i++}},[x,z,yaw,pit,w,near]);await p.waitForTimeout(1500);await p.screenshot({path:O+n+'.png'})};
+await p.evaluate(()=>{jeu.start();for(let i=0;i<30*4;i++)jeu.update(1/30);jeu.G.paused=true});await p.waitForTimeout(1200);await p.screenshot({path:O+'f_plane.png'});
+await sh('f_village',-52,48,2.9,-.02,'assaut',0,1);await sh('f_port',55,36.5,1.2,-.05,'pompe');await sh('f_pin',-40,-30,-2.5,.02,'sniper');await sh('f_sea',0,84,.6,-.03,'mitraillette');await sh('f_phare',14,22,-2.6,.12,'pistolet');await p.evaluate(()=>jeu.setView(0));await p.waitForTimeout(1500);await p.screenshot({path:O+'f_top.png'});
+verifie('captures enregistrées',true,O)})
