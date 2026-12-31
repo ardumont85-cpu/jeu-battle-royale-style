@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Dernier debout</title>
+<meta name="claude:search" content="Dernier debout est un jeu de battle royale en 3D à la première personne ou vu de dessus : 24 mascottes sautent d'un avion sur une île tropicale, ramassent des armes et se battent dans une tempête qui se referme. On joue seul contre 23 bots, ou en ligne avec jusqu'à 7 copains grâce à un code, au clavier et à la souris ou au tactile. Décor réaliste en briques, tôle rouillée, herbe dense, mer et reflets. Genre : FPS, shooter, survie, last man standing.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#0b3440;--sand:#ffe9c2;--coral:#ff4d5e;--lag:#0fb5b5;--deep:#07576b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#5fd3d6;color:var(--ink);font:500 16px/1.4 Rubik,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block}#gl,#fx{position:fixed;inset:0;width:100%;height:100%}#fx{pointer-events:none}
+h1,h2,.big{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:.95;margin:0}
+button{font:400 18px/1 "Lilita One",Impact,sans-serif;color:var(--ink);background:var(--sand);border:0;border-radius:12px;min-height:44px;padding:10px 18px;cursor:pointer;box-shadow:0 4px 0 #0b344055;touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0b344055}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+.go{background:var(--coral);color:#fff;font-size:28px;padding:18px 34px;box-shadow:0 6px 0 #a91f35}
+/* menu */
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(18px,4vw,48px);pointer-events:none}
+#menu>*{pointer-events:auto}
+h1{font-size:clamp(54px,10vw,118px);color:#fff;text-shadow:0 5px 0 var(--deep);max-width:5em}
+#menu p{margin:12px 0 0;max-width:23em;font-weight:700;color:#fff;text-shadow:0 2px 0 var(--deep),0 0 10px var(--deep);font-size:18px}
+#pick{display:flex;flex-direction:column;gap:12px;max-width:580px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row button[aria-pressed=true]{background:var(--ink);color:#fff}
+#skins button{padding:10px 14px}
+#best{font-weight:700;font-size:15px}
+#keys{font-size:14px;font-weight:500;line-height:1.7;background:#fffc;border-radius:12px;padding:10px 14px}
+kbd{font:700 13px Rubik,sans-serif;background:var(--ink);color:#fff;border-radius:5px;padding:2px 6px}
+/* hud */
+#hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 3px #0b3440cc}
+#hud button{pointer-events:auto;text-shadow:none}
+#tr{position:absolute;top:14px;right:14px;width:clamp(116px,21vw,190px)}
+#mini{width:100%;aspect-ratio:1;border-radius:16px;border:4px solid var(--sand);background:var(--lag);pointer-events:auto;cursor:pointer}
+#cnt{display:flex;justify-content:space-between;margin-top:6px;font:400 20px/1 "Lilita One",sans-serif}
+#cnt small{font:700 13px Rubik,sans-serif}
+#zone{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--deep);border-radius:12px;padding:8px 16px;font-weight:700;font-size:15px;white-space:nowrap;text-shadow:none}
+#zone.hot{background:var(--coral)}
+#feed{position:absolute;top:64px;left:14px;display:grid;gap:4px;font-size:14px;font-weight:700;max-width:50vw}
+#feed div.me{color:#ffe27a}
+#quit{position:absolute;top:10px;left:14px;min-height:44px;font-size:15px;padding:8px 14px}
+#msg{position:absolute;top:23%;left:0;right:0;text-align:center;font:400 clamp(26px,5vw,46px)/1.05 "Lilita One",sans-serif;text-shadow:0 3px 0 var(--ink);padding:0 16px;transition:opacity .3s}
+#act{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-size:17px;white-space:nowrap;max-width:92vw}
+#bot{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100vw - 28px));display:grid;gap:8px}
+.bar{height:20px;border-radius:8px;background:#07303ccc;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;width:0;transition:width .12s}
+.bar b{position:absolute;inset:0;display:grid;place-items:center;font-size:13px}
+#sh i{background:#28a8ff}#hp i{background:#3ecf5b}#hp.low i{background:var(--coral)}#sh{height:16px}
+#slots{display:grid;grid-template-columns:1.5fr 1.5fr 1fr 1fr;gap:8px}
+#slots button{background:#07303cd9;color:#fff;padding:7px 9px;text-align:left;font:700 13px/1.25 Rubik,sans-serif;box-shadow:none;border:3px solid transparent;border-bottom-color:var(--c,#7d97a0);min-height:54px;overflow:hidden}
+#slots button.on{background:var(--ink);border-color:var(--c,#cfdde0)}
+#slots b{font:400 19px/1 "Lilita One",sans-serif;display:block}
+#cast{height:8px;width:180px;justify-self:center}#cast i{background:#fff;transition:none}
+#scope{position:fixed;inset:0;pointer-events:none;opacity:0;background:linear-gradient(#000,#000) 50%/1.5px 100% no-repeat,linear-gradient(#000,#000) 50%/100% 1.5px no-repeat,radial-gradient(circle,#0000 38vmin,#000 38.6vmin)}
+#pause label{display:flex;align-items:center;gap:10px;font-weight:700}#pause input{accent-color:var(--coral);width:150px;min-height:44px}#pause .row{max-width:480px}
+.row button[aria-pressed=true]{background:var(--ink);color:#fff}#touch #tfire{width:88px;height:88px;right:18px;bottom:146px;background:var(--coral);color:#fff;font-size:20px}#touch #tads{right:116px;bottom:146px}
+#touch button{position:absolute;right:18px;width:66px;height:66px;border-radius:50%;padding:0;font-size:14px;opacity:.9}
+#touch #tdash{bottom:322px}#touch #trel{bottom:246px}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 130px 30px #ff2447}
+#storm{position:fixed;inset:0;pointer-events:none;opacity:0;background:#ff2f6a38;transition:opacity .4s}
+#lobby{position:fixed;inset:0;display:grid;place-items:center;padding:16px;overflow:auto;background:#07576b8c}
+.panel{background:var(--sand);border-radius:24px;padding:26px;width:min(440px,100%);display:grid;gap:14px;box-shadow:0 8px 0 #0b344066}.panel h2{font-size:42px}.panel p{margin:0;font-weight:700;font-size:15px;min-height:1.4em}
+#lin,#lroom,#jform{display:grid;gap:12px}.panel label{font-weight:700;font-size:15px}.panel button:not(.go){background:#fff}.panel button[aria-pressed=true]{background:var(--ink)!important;color:#fff;opacity:1}
+button:disabled{opacity:.5;cursor:default}
+.panel input{font:700 18px Rubik,sans-serif;color:var(--ink);background:#fff;border:3px solid var(--deep);border-radius:12px;min-height:48px;padding:8px 14px;width:100%;user-select:text;-webkit-user-select:text}#jform input{flex:1;text-transform:uppercase;letter-spacing:.2em}
+#code{font:400 62px/1 "Lilita One",sans-serif;letter-spacing:.08em;flex:1;user-select:text;-webkit-user-select:text}#plist{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-weight:700}#plist li{display:flex;gap:10px;align-items:center;background:#fff;border-radius:10px;padding:8px 12px}#plist i{width:20px;height:20px;border-radius:50%;flex:none}
+/* fin */
+#end,#pause,#map{position:fixed;inset:0;display:grid;place-items:center;padding:16px}
+#pause,#map{background:#07303ca8}
+#end{place-items:end center;padding-bottom:min(12vh,90px);background:linear-gradient(#07303c00 25%,#07303cd9)}
+.card{text-align:center;color:#fff;display:grid;gap:16px;justify-items:center}
+.card h2{font-size:clamp(46px,9vw,96px);text-shadow:0 5px 0 var(--ink)}
+.card .row{justify-content:center}
+#stats{display:flex;gap:28px;font-size:14px;font-weight:700}#stats b{display:block;font:400 34px/1 "Lilita One",sans-serif}
+#map canvas{width:min(86vmin,720px);height:min(86vmin,720px);border-radius:24px;border:6px solid var(--sand)}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#0fb5b5;color:#fff;font:400 30px "Lilita One",sans-serif;text-align:center;padding:20px}
+@media(max-width:640px){#keys{display:none}#zone{left:14px;transform:none;top:64px;font-size:14px;padding:7px 11px}#feed{top:112px;font-size:13px}#msg{top:33%}h1{font-size:62px}.go{font-size:24px;padding:16px 26px}#skins button,#diff button{font-size:16px;padding:8px 11px}#menu p{font-size:16px;max-width:17em}#slots button{padding:6px 7px}}
+@media(max-height:700px){#keys{display:none}}
+@media(max-height:560px){h1{font-size:46px}#menu p,#keys{display:none}#pick{gap:8px}#touch #tfire{bottom:20px}#touch #tads{bottom:20px}#touch #tdash{bottom:190px}#touch #trel{bottom:116px}#msg{top:16%}#tr{width:116px}}
+</style></head><body>
+<canvas id="gl"></canvas><canvas id="fx"></canvas><div id="storm"></div><div id="hurt"></div><div id="scope"></div>
+<div id="hud" hidden>
+ <button id="quit">Pause</button><div id="feed"></div><div id="zone"></div>
+ <div id="tr"><canvas id="mini" width="300" height="300"></canvas><div id="cnt"><span><span id="alive">24</span> <small>en vie</small></span><span><span id="kills">0</span> <small>élim.</small></span></div></div>
+ <div id="msg"></div><button id="act" hidden></button>
+ <div id="touch" hidden><button id="tfire">Tir</button><button id="tads">Viser</button><button id="tdash">Esquive</button><button id="trel">Recharge</button></div>
+ <div id="bot"><div class="bar" id="cast"><i></i></div><div class="bar" id="sh"><i></i><b></b></div><div class="bar" id="hp"><i></i><b></b></div>
+ <div id="slots"><button id="s0"></button><button id="s1"></button><button id="s2"></button><button id="s3"></button></div></div>
+</div>
+<div id="menu" hidden>
+ <div><h1>Dernier debout</h1><p>24 mascottes, une île, une tempête. Saute, fouille, survis.</p></div>
+ <div id="pick"><div class="row" id="skins" role="group" aria-label="Mascotte"></div><div class="row"><div class="row" id="diff" role="group" aria-label="Difficulté"></div><div class="row" role="group" aria-label="Vue"><button id="vfp">Première personne</button><button id="vtop">Vue de dessus</button></div></div>
+ <div class="row"><button class="go" id="play">Sauter sur l'île</button><button id="friends">Jouer avec des copains</button><span id="best"></span></div>
+ <div id="keys"><kbd>ZQSD</kbd> bouger · <kbd>Souris</kbd> viser et tirer · <kbd>Espace</kbd> esquive · <kbd>E</kbd> ramasser · <kbd>R</kbd> recharger · <kbd>1</kbd> <kbd>2</kbd> armes · <kbd>3</kbd> soin · <kbd>4</kbd> bouclier · <kbd>M</kbd> carte · <kbd>Clic droit</kbd> viser · <kbd>V</kbd> changer de vue</div></div>
+</div>
+<div id="lobby" hidden><div class="panel"><h2>Entre copains</h2>
+ <div id="lin"><label for="nick">Ton pseudo</label><input id="nick" maxlength="12" autocomplete="off" placeholder="Copain">
+ <button class="go" id="mk">Créer une partie</button>
+ <form id="jform"><label for="jcode">Ou entre le code d'un copain</label><div class="row"><input id="jcode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="jn">Rejoindre</button></div></form></div>
+ <div id="lroom" hidden><div class="row"><b id="code"></b><button id="cp">Copier</button></div><ul id="plist"></ul><div class="row" role="group" aria-label="Mode"><button id="mteam">En équipe</button><button id="mffa">Chacun pour soi</button></div><button class="go" id="lgo">Lancer la partie</button></div>
+ <p id="lmsg" role="status"></p><button id="lback">Retour</button></div></div>
+<div id="map" hidden><canvas width="1000" height="1000"></canvas></div>
+<div id="pause" hidden><div class="card"><h2>Pause</h2><div class="row"><button class="go" id="resume">Reprendre</button><label for="sens">Sensibilité <input type="range" id="sens" min=".3" max="2.5" step=".1"></label><button id="mute">Couper le son</button><button id="leave">Quitter</button></div></div></div>
+<div id="end" hidden><div class="card"><h2 id="et"></h2><div id="es"></div><div id="stats"></div><div class="row"><button class="go" id="again">Rejouer</button><button id="home">Menu</button></div><div id="ew" hidden></div></div></div>
+<div id="load">L'île se prépare…</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="gfx.js"></script>
+<script src="game.js"></script>
+</body></html>
