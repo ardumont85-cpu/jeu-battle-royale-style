@@ -499,24 +499,26 @@ function drawLobby(){const on=!!N.room;$('lin').hidden=on;$('lroom').hidden=!on;
  const tm=N.host?N.team:!h||h.presence.tm!==0;$('mteam').setAttribute('aria-pressed',tm);$('mffa').setAttribute('aria-pressed',!tm);$('mteam').disabled=$('mffa').disabled=!N.host;$('lgo').hidden=!N.host;$('lgo').disabled=ps.length<2;
  say(N.host?ps.length<2?'Donne le code à tes copains. Dès que l\'un d\'eux arrive, tu peux lancer.':tm?'Vous êtes alliés contre les bots.':'Chacun pour soi, bots compris.':h&&h.presence.g?'Partie en cours, tu joues la prochaine.':"L'hôte va lancer la partie.")}
 function quitRoom(){const r=N.room;N.room=null;N.host=false;if(r)r.leave().catch(()=>{});G.client=G.host=G.net=false}
+// sur un site classique (hors page Claude), les joueurs se relient directement, sans compte
+const SITE=!(window.claude&&window.claude.use),lien=()=>location.href.split('#')[0]+'#'+N.code;
 async function enter(code,host){save.nick=nick($('nick').value);store.set(save);say('Connexion…');$('mk').disabled=$('jn').disabled=true;
- try{if(!N.api&&window.claude&&window.claude.use)N.api=await Promise.race([window.claude.use('room'),new Promise(f=>setTimeout(f,12000,null))]);if(!N.api){say("Le jeu en ligne n'est pas disponible ici. Ouvre la page sur claude.ai, connecté à ton compte et invité par le propriétaire du jeu.");return}
-  const r=await N.api.join('dd-'+code.toLowerCase());N.room=r;N.code=code;N.host=host;N.gid=0;
+ try{if(!N.api)N.api=SITE?window.salonDirect:await Promise.race([window.claude.use('room'),new Promise(f=>setTimeout(f,12000,null))]);if(!N.api){say("Le jeu en ligne n'est pas disponible ici. Ouvre la page sur claude.ai, connecté à ton compte et invité par le propriétaire du jeu.");return}
+  const r=await N.api.join('dd-'+code.toLowerCase(),host);N.room=r;N.code=code;N.host=host;N.gid=0;
   await r.presence({n:save.nick,s:save.skin,h:host?1:null,tm:host?(N.team?1:0):null,g:null,i:null});
   let had=host;r.onPeers(c=>{if(N.room!==r)return;const me=c.peers.find(p=>p.sameTab);if(me)N.me=me.peer;for(const p of c.left)dropPeer(p.peer);const h=hostPeer();if(h)had=true;
    if(!N.host){if(had&&!h&&!N.gone){N.gone=setTimeout(()=>{N.gone=0;if(N.room===r&&!hostPeer()){quitRoom();menu();lobby();say("L'hôte est parti.")}},4000)}
     const g=h&&h.presence.g;if(g&&N.me&&g.id!==N.gid&&g.id!==N.skip&&g.t<8){try{if(!clientStart(g))N.skip=g.id}catch(e){N.skip=g.id;console.error(e);menu();lobby()}}else if(G.client&&G.mode==='jeu'&&h&&!g){menu();lobby()}}
    if(!$('lobby').hidden)drawLobby()},()=>{if(N.room===r){quitRoom();menu();lobby();say('Connexion perdue.')}});
   drawLobby();if(!host)setTimeout(()=>{if(N.room===r&&!had){quitRoom();drawLobby();say('Aucune partie avec ce code. Vérifie-le avec ton copain.')}},5000)
- }catch(e){N.room=null;say('Connexion impossible. Réessaie dans un instant.');console.warn(e)}finally{$('mk').disabled=$('jn').disabled=false}}
+ }catch(e){N.room=null;say({introuvable:'Aucune partie avec ce code. Vérifie-le avec ton copain.',plein:'Ce salon est complet.',pris:'Ce code est déjà pris. Recrée un salon.'}[e.code]||'Connexion impossible. Réessaie, ou change de réseau (Wi-Fi ou 4G).');console.warn(e)}finally{$('mk').disabled=$('jn').disabled=false}}
 click('friends',()=>{lobby();say('')});click('mk',()=>{let c='';for(let i=0;i<4;i++)c+=pickOf('ABCDEFGHJKLMNPQRSTUVWXYZ23456789');enter(c,true)});
 $('jform').addEventListener('submit',e=>{e.preventDefault();audio();const c=$('jcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==4)say('Le code a 4 caractères.');else enter(c,false)});
-click('lgo',()=>hostGo());click('lback',()=>{if(N.room)quitRoom();menu()});click('cp',()=>{navigator.clipboard.writeText(N.code).then(()=>say('Code copié.')).catch(()=>say('Copie impossible, note le code.'))});
+click('lgo',()=>hostGo());click('lback',()=>{if(N.room)quitRoom();menu()});click('cp',()=>{navigator.clipboard.writeText(SITE?lien():N.code).then(()=>say(SITE?'Lien copié. Envoie-le à tes copains.':'Code copié.')).catch(()=>say('Copie impossible, note le code.'))});
 for(const[i,v]of[['mteam',true],['mffa',false]])click(i,()=>{N.team=v;N.room.presence({tm:v?1:0}).catch(()=>{});drawLobby()});$('nick').value=save.nick||'';for(const[i,v]of[['vfp',1],['vtop',0]])click(i,()=>setView(v));setView(save.fp);{const b=$('tfire');b.addEventListener('pointerdown',e=>{e.preventDefault();inp.fire=inp.tap=true;try{b.setPointerCapture(e.pointerId)}catch(_){}});for(const n of['pointerup','pointercancel'])b.addEventListener(n,()=>inp.fire=false);$('tads').addEventListener('click',()=>inp.ads=!inp.ads)}$('sens').value=save.sens;$('sens').addEventListener('input',()=>{save.sens=+$('sens').value||1;store.set(save)});
 // l'hôte continue de simuler même si son onglet passe en arrière-plan
 try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),33)'])));w.onmessage=()=>{if(document.hidden&&G.host&&G.mode==='jeu'){update(1/30);hostSend(1/30)}}}catch(e){}
 let last=0,slow=0;function frame(t){requestAnimationFrame(frame);const raw=(t-last)/1000||0;last=t;const dt=min(.05,raw);
  if(G.mode==='jeu'&&!G.paused){slow=raw>.03&&raw<.3?slow+1:max(0,slow-2);if(slow>60&&!X.lock){slow=0;if(X.level>1)X.level=1;else if(q>.55){q-=.15;size()}}if(G.client)clientUpdate(dt);else update(dt);if(G.host)hostSend(dt)}else gl.style.cursor='default';draw(G.paused?0:dt,t)}
-size();menu();$('load').remove();requestAnimationFrame(frame);
+size();menu();$('load').remove();if(SITE){$('cp').textContent='Copier le lien';const c=location.hash.slice(1).toUpperCase();if(/^[A-Z0-9]{4}$/.test(c)){lobby();$('jcode').value=c;say('Ton copain t\'invite. Choisis ton nom, puis rejoins.')}}requestAnimationFrame(frame);
 window.jeu={X,R,cam,save,setView,G,N,pack,update,start,inp,draw}; // accès console pour bricoler
 }
