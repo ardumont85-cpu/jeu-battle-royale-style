@@ -42,10 +42,10 @@ kbd{font:700 13px Rubik,sans-serif;background:var(--ink);color:#fff;border-radiu
 #msg{position:absolute;top:23%;left:0;right:0;text-align:center;font:400 clamp(26px,5vw,46px)/1.05 "Lilita One",sans-serif;text-shadow:0 3px 0 var(--ink);padding:0 16px;transition:opacity .3s}
 #act{position:absolute;left:50%;top:62%;transform:translateX(-50%);font-size:17px;white-space:nowrap;max-width:92vw}
 #bot{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100vw - 28px));display:grid;gap:8px}
-.bar{height:20px;border-radius:8px;background:#07303ccc;overflow:hidden;position:relative}
+.bar{height:13px;width:min(220px,56%);justify-self:center;border-radius:6px;background:#07303ccc;overflow:hidden;position:relative}
 .bar i{display:block;height:100%;width:0;transition:width .12s}
-.bar b{position:absolute;inset:0;display:grid;place-items:center;font-size:13px}
-#sh i{background:#28a8ff}#hp i{background:#3ecf5b}#hp.low i{background:var(--coral)}#sh{height:16px}
+.bar b{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;line-height:1}
+#sh i{background:#28a8ff}#hp i{background:#3ecf5b}#hp.low i{background:var(--coral)}#sh{height:12px}
 #slots{display:grid;grid-template-columns:1.5fr 1.5fr 1fr 1fr;gap:8px}
 #slots button{background:#07303cd9;color:#fff;padding:7px 9px;text-align:left;font:700 13px/1.25 Rubik,sans-serif;box-shadow:none;border:3px solid transparent;border-bottom-color:var(--c,#7d97a0);min-height:54px;overflow:hidden}
 #slots button.on{background:var(--ink);border-color:var(--c,#cfdde0)}
@@ -106,8 +106,8 @@ button:disabled{opacity:.5;cursor:default}
 <div id="end" hidden><div class="card"><h2 id="et"></h2><div id="es"></div><div id="stats"></div><div class="row"><button class="go" id="again">Rejouer</button><button id="home">Menu</button></div><div id="ew" hidden></div></div></div>
 <div id="load">L'île se prépare…</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="cartes.js?v=3"></script>
-<script src="gfx.js?v=3"></script>
-<script src="salon.js?v=3"></script>
-<script src="game.js?v=3"></script>
+<script src="cartes.js?v=4"></script>
+<script src="gfx.js?v=4"></script>
+<script src="salon.js?v=4"></script>
+<script src="game.js?v=4"></script>
 </body></html>
